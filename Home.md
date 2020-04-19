@@ -5,6 +5,8 @@ We start from a blank Git repo (this repo) with no software or configuration wha
 - I can focus on writing my software, and not need to worry about packaging or how to release new versions of it again, and
 - My users will be able to upgrade to newer versions of my app by using the usual Homebrew commands they already know, and also not need to compile my app on their machine, since my app could potentially require lots of compilers and build tools to run and take a lot of time, internet download traffic, and disk space.
 
-This series of Wiki articles is a step-by-step explanation of what I did to reach these goals, by using the little software program in this repo as a demo. Let's dive right in!
+This series of Wiki articles is a step-by-step explanation of what I did to reach these goals, by using the little software program in this repo as a demo. Rather than just tell you what to do, I'll explain more about how I figured things out. Let's dive right in!
 
-Continue reading: [Step 1: Creating the app](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-1:-Creating-the-app)
+- [Step 1: Creating the app](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-1:-Creating-the-app)
+- [Step 2: Publishing as a source-only package](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-2:-Publishing-as-a-source-only-package)
+- [Step 3: Providing pre-built packages](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-3:-Providing-pre-built-packages)
