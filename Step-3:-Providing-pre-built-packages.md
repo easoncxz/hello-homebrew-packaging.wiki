@@ -1,5 +1,14 @@
 > In the previous episode, [Step 2: Publishing as a source-only package][step-2], we've managed to deliver our app to our users in source-only form. In this article, I'm going to walk through the creation of pre-built packages of our app.
 
+On this page:
+
+- [State of Homebrew documentation](#state-of-homebrew-documentation)
+- [Set up Bintray](#set-up-bintray)
+- [Studying existing official Bottle tarballs](#studying-existing-official-bottle-tarballs)
+- [Creating Bottle tarballs](#creating-bottle-tarballs)
+- [Adding the Bottle to our Formula file](#adding-the-bottle-to-our-formula-file)
+- [Installing from Bottle](#installing-from-bottle)
+
 Last time we're left with two problems:
 
 - The hassle of manually performing many deployment steps, and
