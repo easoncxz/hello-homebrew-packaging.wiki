@@ -58,7 +58,7 @@ $ curl -OL https://github.com/easoncxz/hello-homebrew-packaging/archive/v0.0.1.t
 100   141  100   141    0     0    242      0 --:--:-- --:--:-- --:--:--   241
 100   595  100   595    0     0    597      0 --:--:-- --:--:-- --:--:--   597
 
-$ % tar -tf v0.0.1.tar.gz
+$ tar -tf v0.0.1.tar.gz
 hello-homebrew-packaging-0.0.1/
 hello-homebrew-packaging-0.0.1/.gitignore
 hello-homebrew-packaging-0.0.1/build.sh
@@ -69,7 +69,7 @@ $ shasum -a 256 v0.0.1.tar.gz
 520c20c76b3530a3cc01c565c28d70bb54ab45cb472b5e8a1ad88d6d6e83f1c0  v0.0.1.tar.gz
 ``` 
 
-Nonetheless, you should be able to reproduce the exact checksum above, if you want, because it's the same Git tag and the same source tarball on Github, unchanged between when I wrote this and when you read it.
+You should be able to reproduce the exact checksum above, if you want, because it's the same Git tag and the same source tarball on Github, unchanged between when I wrote this and when you read it.
 
 I created this commit in my Tap: [`Define hello-homebrew-packaging Formula`](https://github.com/easoncxz/homebrew-tap/commit/db5e7b50dc280b1ffe3370ed64505c52ba34cc34).
 
@@ -123,4 +123,4 @@ At this point, it has become fairly clear how to hook in to Homebrew's packaging
 
 Let's solve these problems one by one.
 
-Continue reading: [Step 3: Providing pre-built packages](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-3:-Providing-pre-built-packages).
+> Continue reading: [Step 3: Providing pre-built packages](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-3:-Providing-pre-built-packages).
