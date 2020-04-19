@@ -121,11 +121,14 @@ And by looking at the output at `brew edit --verbose hello`, I was able to find 
 
 ```
 $ pushd /usr/local/Homebrew/Library/Taps/homebrew/homebrew-core/
+
 $ git status --short
  M Formula/hello.rb
+
 $ git checkout -f
+
 $ git status --short
-$
+
 $ popd
 ```
 
@@ -189,8 +192,212 @@ $ brew bottle easoncxz/tap/hello-homebrew-packaging
 This looks extremely relevant, since there's some familiar syntax here, with that `bottle do` block. A file also showed up in the current working directory:
 
 ```
+$ git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+
+	hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz
+
+nothing added to commit but untracked files present (use "git add" to track)
 ```
 
+Its SHA256 checksum also matches the `brew install --build-bottle` output:
+
+```
+$ sha256sum hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz
+82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475  hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz
+```
+
+However, the filename doesn't look like it fits the convention displayed by official Bottle tarballs. In particular, there's that strange `--` in the middle. (I saw a hint of there being [some backstory about it][minus-minus], but I didn't dig too deep into it.)
+
+After reading various documentation like `brew bottle --help`, lots of experimenting with putting various values into Formula files, uploading various files onto Bintray, and trying various `brew install [--build-bottle]` commands, I figured out that you were supposed to look at another output, from `brew bottle --json`:
+
+```
+$ brew bottle --json easoncxz/tap/hello-homebrew-packaging
+==> Determining easoncxz/tap/hello-homebrew-packaging bottle rebuild...
+==> Bottling hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz...
+./hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz
+  bottle do
+    root_url "https://homebrew.bintray.com/bottles-tap"
+    cellar :any_skip_relocation
+    sha256 "82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475" => :high_sierra
+  end
+
+$ git status --short
+?? hello-homebrew-packaging--0.0.1.high_sierra.bottle.json
+?? hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz
+```
+
+`hello-homebrew-packaging--0.0.1.high_sierra.bottle.json`:
+
+```json
+{
+  "easoncxz/tap/hello-homebrew-packaging": {
+    "formula": {
+      "pkg_version": "0.0.1",
+      "path": "Library/Taps/easoncxz/homebrew-tap/Formula/hello-homebrew-packaging.rb"
+    },
+    "bottle": {
+      "root_url": "https://homebrew.bintray.com/bottles-tap",
+      "prefix": "/usr/local",
+      "cellar": "any_skip_relocation",
+      "rebuild": 0,
+      "tags": {
+        "high_sierra": {
+          "filename": "hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz",
+          "local_filename": "hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz",
+          "sha256": "82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475"
+        }
+      }
+    },
+    "bintray": {
+      "package": "hello-homebrew-packaging",
+      "repository": "bottles-tap"
+    }
+  }
+}
+```
+
+In particular, there's an interesting pair of two filenames related to what seems to be the same file:
+
+```json
+{
+  "filename": "hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz",
+  "local_filename": "hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz",
+  "sha256": "82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475"
+}
+```
+
+Taking the hint, I renamed my only `.bottle.tar.gz` file on-disk according to filenames written in the `.bottle.json` file: I rename my original file with the `--` filename (`"local_filename"`) to the other filename (`"filename"`):
+
+```
+$ mv hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz
+
+$ sha256sum hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz
+82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475  hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz
+```
+
+Then I upload the `.bottle.tar.gz` file with its new name, namely `hello-homebrew-packaging--0.0.1.high_sierra.bottle.tar.gz`, to Bintray, by using Bintray's web UI.
+
+First I needed to click "New Version" to create a new Bintray Version (I called it `v0.0.1`); afterwards, I clicked on the Version number in the breadcrumbs/path label, and ended up on some familiar View Version page that looks like this: ![image](https://user-images.githubusercontent.com/1837369/79687638-cd5aa400-829c-11ea-8d9d-76523e8ec37e.png)
+
+Then I proceed to upload my only `.bottle.tar.gz` file (with its new filename) to Bintray, under the `homebrew-bottles` Bintray Repository, the `hello-homebrew-packaging` Bintray Package, and the `v0.0.1` Bintray Version. A little toast UI says:
+
+```
+Notice: You have 1 unpublished item(s) for this version (expiring in 6 days and 22 hours) Discard | Publish
+```
+
+So I click `Publish`. Now it appears that the file is available for download. On the [Version page](https://bintray.com/easoncxz/homebrew-bottles/hello-homebrew-packaging/v0.0.1?sort=&order=#files), one file is listed:
+
+[`hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz`](https://bintray.com/easoncxz/homebrew-bottles/download_file?file_path=hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz)
+
+Indeed, downloading it and running sha256sum gives the correct checksum:
+
+```
+$ curl -L https://bintray.com/easoncxz/homebrew-bottles/download_file\?file_path\=hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz | sha256sum
+82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475  -
+```
+
+There's also a link that gives a really crude HTML view of all files across all Versions across all Packages for the same Bintray Repository: <https://dl.bintray.com/easoncxz/homebrew-bottles/>. On that page, we can see the files we're looking for: `hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz`. Upon inspection, this is indeed the same file:
+
+```
+$ curl -sL https://dl.bintray.com/easoncxz/homebrew-bottles/hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz | sha256sum
+82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475  -
+```
+
+Looks like that `.bottle.tar.gz` file at `dl.bintray.com` should work.
+
+> Sidenote: since this Bottle tarball is built on my local machine, every run of `brew install --build-bottle` will cause the `.bottle.tar.gz` returned by `brew bottle` to be a different file, the particular SHA256 checksum above for the Bottle tarball is not reproducible, by you or by myself.
+
+# Adding the Bottle to our Formula file
+
+So let's fill in the other side of the link. We've managed to create a Bottle tarball and upload it to Bintray. Now let's head over to our Tap repo, modify our Formula file by pointing to the Bottle tarball on Bintray.
+
+I'm going to imitate the stdout output of `brew bottle`, but substitute the Bintray Subject from `homebrew` to `easoncxz` and the Bintray Repository from `bottles-tap` to `homebrew-bottles` so that it matches my Bintray setup. I also just took the `cellar :any_skip_relocation`; from some brief Googling, this seems to be suitable.
+
+Overall, here is the [change to `Formula/hello-homebrew-packaging.rb`](https://github.com/easoncxz/homebrew-tap/commit/339045e0f07c6b6bdb626ea9cd62ff9db5ec302a):
+
+```diff
+diff --git a/Formula/hello-homebrew-packaging.rb b/Formula/hello-homebrew-packaging.rb
+index 64d85c8..21080ba 100644
+--- a/Formula/hello-homebrew-packaging.rb
++++ b/Formula/hello-homebrew-packaging.rb
+@@ -4,6 +4,11 @@ class HelloHomebrewPackaging < Formula
+   url("https://github.com/easoncxz/hello-homebrew-packaging/archive/v0.0.1.tar.gz")
+   sha256("520c20c76b3530a3cc01c565c28d70bb54ab45cb472b5e8a1ad88d6d6e83f1c0")
+   depends_on("gcc@9" => :build)
++  bottle do
++    root_url "https://dl.bintray.com/easoncxz/homebrew-bottles"
++    cellar :any_skip_relocation
++    sha256 "82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475" => :high_sierra
++  end
+   def install
+     system("./build.sh")
+     bin.install("bin/hello-homebrew-packaging")
+```
+
+So we `git add`, `git commit`, and `git push` to our Tap repo.
+
+# Installing from Bottle
+
+With our new Formula definition that includes a Bottle, let's update our local Tap clone and try installing.
+
+```
+$ brew untap easoncxz/tap
+Untapping easoncxz/tap...
+Untapped 3 formulae (31 files, 102.1KB).
+
+$ brew tap easoncxz/tap
+Updating Homebrew...
+...
+... (Homebrew stuff) ...
+...
+==> Tapping easoncxz/tap
+Cloning into '/usr/local/Homebrew/Library/Taps/easoncxz/homebrew-tap'...
+remote: Enumerating objects: 123, done.
+remote: Counting objects: 100% (123/123), done.
+remote: Compressing objects: 100% (85/85), done.
+remote: Total 192 (delta 57), reused 93 (delta 29), pack-reused 69
+Receiving objects: 100% (192/192), 34.83 KiB | 191.00 KiB/s, done.
+Resolving deltas: 100% (74/74), done.
+Tapped 3 formulae (30 files, 101.9KB).
+
+$ brew install easoncxz/tap/hello-homebrew-packaging
+Updating Homebrew...
+...
+... (Homebrew stuff) ...
+...
+==> Installing hello-homebrew-packaging from easoncxz/tap
+==> Downloading https://dl.bintray.com/easoncxz/homebrew-bottles/hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz
+######################################################################## 100.0%
+==> Pouring hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz
+🍺  /usr/local/Cellar/hello-homebrew-packaging/0.0.1: 3 files, 9.6KB
+```
+
+That's excellent! We see `.bottle.tar.gz` mentioned, we seeing the phrase "Pouring", and we see no occurrence of of the source tarball (with `v0.0.1.tar.gz`) or `build.sh` mentioned. This is a success!
+
+At this point, we've successfully published a pre-built Bottle, available to our users. In summary, we needed to:
+
+- Run `brew install --build-bottle` and `brew bottle --json` to obtain a `.bottle.tar.gz` file, the Bottle tarball.
+- Upload the `.bottle.tar.gz` to Bintray.
+- Update the `.rb` Formula file in our Tap Git repo.
+
+If we do so, it appears that when our users run `brew install` on our app, their Homebrew system will download the pre-built Bottle for them.
+
+This is a success. But again, there remains some problems:
+
+- Similar to the process of releasing a new version in source-tarball form we did in [Step 2][step-2], this unwieldy process of adding a Bottle to an existing version of our Formula is manual and tedious.
+- More critically: there doesn't appear to be any cross-compilation facilities handy. Since I'm on `high_sierra`, it appears that I can only build Bottles for users who are also on `high_sierra`. What about everyone else who has already upgraded to newer version of macOS, like `mojave` and `catalina`, or those still on older versions? Do we just ignore them?
+
+We'll continue to solve these problems in the next steps.
+
+> Continue reading: [Step 4: Automating the process][step-4]
+
+[minus-minus]: https://github.com/Homebrew/brew/issues/4740
 [bottle]: https://docs.brew.sh/Bottles
 [test-bot]: https://docs.brew.sh/Brew-Test-Bot
 [step-2]: https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-2:-Publishing-as-a-source-only-package
+[step-4]: https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-4:-Automating-the-process
