@@ -122,3 +122,5 @@ At this point, it has become fairly clear how to hook in to Homebrew's packaging
 - Should users of my app, despite having the convenience of installing my app through Homebrew, be expected to have the entire compiler toolchain (specific to only my app and no other software) installed onto their local system? This is a lot of ask for; it would demand the user to have enough disk space, ample internet data, willingness to let the Formulae needed for the development of my app be installed on her system, and crucially: the user would potentially need to wait for a long time as my app compiles.
 
 Let's solve these problems one by one.
+
+Continue reading: [Step 3: Providing pre-built packages](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-3:-Providing-pre-built-packages).
