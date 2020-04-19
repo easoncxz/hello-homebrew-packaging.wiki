@@ -48,14 +48,8 @@ From Homebrew's official Bintray Repository, it seems like Bottles exist in the 
 For example, again see the GNU Hello package. On Bintray, we can see that for [its Bintray Package](https://bintray.com/homebrew/bottles/hello#files), there is this file (clicking will download the file): [hello-2.10.catalina.bottle.tar.gz](https://bintray.com/homebrew/bottles/download_file?file_path=hello-2.10.catalina.bottle.tar.gz). I download this file and calculate its SHA256 checksum:
 
 ```
-$ curl -o hello-2.10.catalina.bottle.tar.gz -L https://bintray.com/homebrew/bottles/download_file\?file_path\=hello-2.10.catalina.bottle.tar.gz
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
-100 45376  100 45376    0     0  22754      0  0:00:01  0:00:01 --:--:--  136k
-
-$ sha256sum hello-2.10.catalina.bottle.tar.gz
-449de5ea35d0e9431f367f1bb34392e450f6853cdccdc6bd04e6ad6471904ddb  hello-2.10.catalina.bottle.tar.gz
+$ curl -sL https://bintray.com/homebrew/bottles/download_file\?file_path\=hello-2.10.catalina.bottle.tar.gz | sha256sum
+449de5ea35d0e9431f367f1bb34392e450f6853cdccdc6bd04e6ad6471904ddb  -
 ```
 
 Looking at [`Formula/hello.rb`](https://github.com/Homebrew/homebrew-core/blob/6b326209a38126bf687d928f13812644ea64333d/Formula/hello.rb) on `homebrew/homebre-core`'s master branch as of now, we see `Formula/hello.rb` has:
@@ -99,7 +93,30 @@ Updating Homebrew...
 $ brew uninstall hello
 ```
 
-After I run `brew edit` and delete all the `sha256` lines:
+Then I run `brew edit` and try deleting all the `sha256` lines: (I know the local Tap is a cloned Git repo, so whatever I do, I'll be able to undo by using Git)
+
+```diff
+diff --git a/Formula/hello.rb b/Formula/hello.rb
+index 472c6362a1..66ddcfcb34 100644
+--- a/Formula/hello.rb
++++ b/Formula/hello.rb
+@@ -6,13 +6,6 @@ class Hello < Formula
+
+   bottle do
+     cellar :any_skip_relocation
+-    sha256 "449de5ea35d0e9431f367f1bb34392e450f6853cdccdc6bd04e6ad6471904ddb" => :catalina
+-    sha256 "f9d6285eafa4317c5a653bd02832bdabe4df9f6b18702274d551b28cc45d8b23" => :mojave
+-    sha256 "1b66790d42664fe95d44f56d2c82db7ea2ce03e01bda0c8e9932f3b768342c7b" => :high_sierra
+-    sha256 "9691f91e7c6897d525b76f5910144e0ed0adcb8bd8f7bb155f29fd431d8ff431" => :sierra
+-    sha256 "54ac46b692fcca2abe77aeeca41976172a2dc24a6762f84a47fabcaba336df89" => :el_capitan
+-    sha256 "f81a305402e8f8b6cf11a17dac81f604b6f48d940909886a6733cf4f6a64c05f" => :yosemite
+-    sha256 "c80495cb6d1ad8f2c3a64c22c9dcee9d0117ca25fa6426f20a6acca275cd6c56" => :mavericks
+   end
+
+   conflicts_with "perkeep", :because => "both install `hello` binaries"
+```
+
+Now if we run `brew install` again:
 
 ```
 $ brew install hello
@@ -108,16 +125,14 @@ $ brew install hello
 ==> ./configure --prefix=/usr/local/Cellar/hello/2.10
 ==> make install
 🍺  /usr/local/Cellar/hello/2.10: 11 files, 125.3KB, built in 1 minute
-```
 
-That looks different! Instead of seeing mention of `.bottle.tar.gz`, I see the source tarball from `gnu.org` being downloaded, and `./configure` and `make install` showing up. Let's uninstall the Formula:
-
-```
 $ brew uninstall hello
 Uninstalling /usr/local/Cellar/hello/2.10... (11 files, 125.3KB)
 ```
 
-And by looking at the output at `brew edit --verbose hello`, I was able to find the path to my local Tap clone (which is a Git repo), and undo my edits. It turns out the edits are not committed, and shows up as red "unstaged" files in Git. Undoing the edit is easy:
+That looks different! Instead of seeing mention of `.bottle.tar.gz`, I see the source tarball from `gnu.org` being downloaded, and `./configure` and `make install` showing up.
+
+By looking at the output at `brew edit --verbose hello`, I was able to find the path to my local Tap clone (which is a Git repo), and undo my edits. It turns out the edits are not committed, and shows up as red "unstaged" files in Git. Undoing the edit is easy:
 
 ```
 $ pushd /usr/local/Homebrew/Library/Taps/homebrew/homebrew-core/
@@ -132,7 +147,7 @@ $ git status --short
 $ popd
 ```
 
-Running `brew edit` again confirms that our undo was successful; `hello` retrieves all its Bottle definitions again.
+Running `brew edit` again confirms that our undo was successful; `hello` regains all its Bottle definitions again.
 
 It has now become clear how to set up a Bottle definition once we have a `.bottle.tar.gz` file: just upload to Bintray at the right place, and add a clause to our Formula file. The remaining question is: how do we create this Bottle tarball in the first place?
 
@@ -301,7 +316,7 @@ $ curl -L https://bintray.com/easoncxz/homebrew-bottles/download_file\?file_path
 82266ac55cad50506dcb56c93e51e9d379a546e988f0e4263a650976a04da475  -
 ```
 
-There's also a link that gives a really crude HTML view of all files across all Versions across all Packages for the same Bintray Repository: <https://dl.bintray.com/easoncxz/homebrew-bottles/>. On that page, we can see the files we're looking for: `hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz`. Upon inspection, this is indeed the same file:
+There's also a link that gives a really crude HTML view of all files across all Versions across all Packages for the same Bintray Repository: <https://dl.bintray.com/easoncxz/homebrew-bottles/>. On that page, we can see the files we're looking for, namely `hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz`. Upon inspection, this is indeed the same file:
 
 ```
 $ curl -sL https://dl.bintray.com/easoncxz/homebrew-bottles/hello-homebrew-packaging-0.0.1.high_sierra.bottle.tar.gz | sha256sum
@@ -310,7 +325,7 @@ $ curl -sL https://dl.bintray.com/easoncxz/homebrew-bottles/hello-homebrew-packa
 
 Looks like that `.bottle.tar.gz` file at `dl.bintray.com` should work.
 
-> Sidenote: since this Bottle tarball is built on my local machine, every run of `brew install --build-bottle` will cause the `.bottle.tar.gz` returned by `brew bottle` to be a different file, the particular SHA256 checksum above for the Bottle tarball is not reproducible, by you or by myself.
+> Sidenote: since this Bottle tarball is built on my local machine, every run of `brew install --build-bottle` will cause the `.bottle.tar.gz` returned by `brew bottle` to be a different file. The particular SHA256 checksum above for the Bottle tarball is not reproducible, by you or by myself.
 
 # Adding the Bottle to our Formula file
 
@@ -382,17 +397,17 @@ That's excellent! We see `.bottle.tar.gz` mentioned, we seeing the phrase "Pouri
 At this point, we've successfully published a pre-built Bottle, available to our users. In summary, we needed to:
 
 - Run `brew install --build-bottle` and `brew bottle --json` to obtain a `.bottle.tar.gz` file, the Bottle tarball.
-- Upload the `.bottle.tar.gz` to Bintray.
-- Update the `.rb` Formula file in our Tap Git repo.
+- Upload the `.bottle.tar.gz` Bottle tarball to Bintray.
+- Update the `.rb` Formula file in our Tap Git repo, to add a reference to the Bottle tarball we've just uploaded to Bintray.
 
 If we do so, it appears that when our users run `brew install` on our app, their Homebrew system will download the pre-built Bottle for them.
 
-This is a success. But again, there remains some problems:
+This is a success. But again, some problems remain:
 
-- Similar to the process of releasing a new version in source-tarball form we did in [Step 2][step-2], this unwieldy process of adding a Bottle to an existing version of our Formula is manual and tedious.
-- More critically: there doesn't appear to be any cross-compilation facilities handy. Since I'm on `high_sierra`, it appears that I can only build Bottles for users who are also on `high_sierra`. What about everyone else who has already upgraded to newer version of macOS, like `mojave` and `catalina`, or those still on older versions? Do we just ignore them?
+- This unwieldy process of adding a Bottle to an existing version of our Formula is manual and tedious, just like the process of releasing a new version in source-tarball form in [Step 2][step-2].
+- More crucially, there doesn't appear to be any cross-compilation facilities handy. Since I'm on `high_sierra`, it appears that I can only build Bottles for users who are also on `high_sierra`. What about everyone else who has already upgraded to newer version of macOS, like `mojave` and `catalina`, or those still on older versions? Do we just ignore these other users?
 
-We'll continue to solve these problems in the next steps.
+We'll solve these problems in the next steps.
 
 > Continue reading: [Step 4: Automating the process][step-4]
 
