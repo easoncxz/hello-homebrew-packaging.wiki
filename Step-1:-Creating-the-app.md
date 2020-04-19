@@ -1,7 +1,3 @@
-> In [A step by step guide to Homebrew packaging][step-0], I explained what this repo and this wiki are all about. In this episode, I'm getting started with my demonstration.
-
-[step-0]: https://github.com/easoncxz/hello-homebrew-packaging/wiki/A-step-by-step-guide-to-Homebrew-packaging
-
 I'm using the C language as an example for all compiled languages. I'm using the GNU gcc compiler available to me via Homebrew as `gcc@9`, but since the program is so trivial and uses close to no code, any GCC should do. Here's the first commit that defines the app and sets up a build system that couldn't be simpler:
 
 <https://github.com/easoncxz/hello-homebrew-packaging/commit/66aae0a1a671d5f4af5f41435146b9dee55648dd>
