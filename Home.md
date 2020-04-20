@@ -11,3 +11,4 @@ This series of Wiki articles is a step-by-step explanation of what I did to reac
 - [Step 2: Publishing as a source-only package](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-2:-Publishing-as-a-source-only-package)
 - [Step 3: Providing pre-built packages](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-3:-Providing-pre-built-packages)
 - [Step 4: Automating the process](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-4:-Automating-the-process)
+- [Step 5: Building and releasing from CI](https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-5:-Building-and-releasing-from-CI)
