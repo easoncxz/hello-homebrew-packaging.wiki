@@ -24,9 +24,17 @@ The options I'm left with seem to be:
 
 Upon more careful inspection, I found myself in a funny situation: Travis CI currently provides only up to macOS 10.14 Mojave, while Github Actions provides only one version of macOS: macOS 10.15 Catalina. What this means is that, if I want to build Bottles for macOS 10.13, 10.14, and 10.15, I'll need to use *two* CI services. [ugh!]
 
-But worry not, it should all work. I've come up with this sequence diagram:
+But worry not, it should all work.
 
 # Race condition!
+
+When a tag gets pushed to this repo, both Github Actions and Travis CI can start running a build. I'll set them both up to run the same builds: to first `bottle-and-upload`, then `gather-and-publish`.
+
+The two runs of `bottle-and-upload` will both try to upload to Bintray, but they will be independent: each build server will upload a different file. No conflict is created, since I won't set up two build servers of the same macOS version. (Even if I do, the later of two runs of `bottle-and-upload` will just discard the newly-built Bottle if there already exists a Bottle for that app version and that macOS version.)
+
+The two runs of `gather-and-publish` are in a race condition: both will try to modify the Formula file in the Tap, and one of them will end up doing the modification first. This is fine, because `gather-and-publish` is kind of idempotent: it doesn't hurt to do a second run of `gather-and-publish` for the same version of the app. The second run will just add whatever newly-found Bottles alongside the existing Bottles for that version. (All Bottles will be wiped out if the source tarball has a version newer than the Bottles.)
+
+When both CI runs are successfully completed, we should see a Formula file in our Tap that has the source tarball of the new version of our app, alongside Bottles built for various versions of macOS.
 
 [step-4]: https://github.com/easoncxz/hello-homebrew-packaging/wiki/Step-4:-Automating-the-process
 [ci-list]: https://en.wikipedia.org/wiki/Comparison_of_continuous_integration_software
