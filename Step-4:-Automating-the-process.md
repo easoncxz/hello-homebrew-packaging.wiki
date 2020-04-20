@@ -59,8 +59,8 @@ I've designed this setup along some fairly clear boundaries of responsibility an
 
 Both operations are more-or-less idempotent. That is, it's always safe to run the same operation again, and run them on different machines, so long as the CLI arguments (including the source version) are correct and stay the same.
 
-- If a Bottle would clash names with an already-existing one on Bintray, `homebrew_automation` would just discard the newly-built Bottle.
-- If we run `gather-and-publish` for some version of our app when the current version in the Tap repo on Github is already that version, and all the Bottles we found on Bintray are already listed in the Formula, an empty commit is pushed to the Tap repo, and everything works the same as before.
+- If we run `bottle-and-upload`, and a Bottle would clash with an already-existing one on Bintray, the newly-built Bottle would just be discarded. I could also write `homebrew_automation` in a way that overwrites the Bottle with a new one.
+- If we run `gather-and-publish` for some version of our app when the current version in the Tap repo on Github is already that version, and all the Bottles we now found on Bintray have already been listed in the Formula, then an empty commit is pushed to the Tap repo, and everything works the same as before.
 
 ## Review
 
