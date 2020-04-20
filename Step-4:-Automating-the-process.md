@@ -57,6 +57,11 @@ I've designed this setup along some fairly clear boundaries of responsibility an
 - The shell scripts in this repo, in `automation/`, fills in all the other information that's needed to do a release of this app. These would be specific to me, like my Github access token, or specific to this app, like the name of this repo.
 - The shell scripts are then available for me to run if and when I want to make a release. While writing this article, I was trying them out, and (unlike various other things discussed in these articles) it worked the first time.
 
+Both operations are more-or-less idempotent. That is, it's always safe to run the same operation again, and run them on different machines, so long as the CLI arguments (including the source version) are correct and stay the same.
+
+- If a Bottle would clash names with an already-existing one on Bintray, `homebrew_automation` would just discard the newly-built Bottle.
+- If we run `gather-and-publish` for some version of our app when the current version in the Tap repo on Github is already that version, and all the Bottles we found on Bintray are already listed in the Formula, an empty commit is pushed to the Tap repo, and everything works the same as before.
+
 ## Review
 
 Up to this point, we've achieved really close to everything we wanted!
